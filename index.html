@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Этикетки">
+<title>Этикетки Кухня</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #111111;
+    --muted: #6c6c70;
+    --border: #d1d1d6;
+    --accent: #007aff;
+    --dark: #1c1c1e;
+    --chip: #e9e9ef;
+    --danger: #ff3b30;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 28px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .app { max-width: 500px; margin: 0 auto; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 12px;
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  h1 { margin: 0; font-size: 18px; font-weight: 800; }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--chip);
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 99px;
+  }
+
+  /* Сегментные кнопки */
+  .seg { display: flex; gap: 6px; margin-bottom: 10px; }
+  .seg button {
+    flex: 1;
+    padding: 9px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 12.5px;
+    line-height: 1.15;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .seg button.active {
+    background: var(--dark);
+    color: #fff;
+    border-color: var(--dark);
+  }
+
+  label.lbl {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 10px 0 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .lbl-action {
+    color: var(--accent);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+    font-weight: 600;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .input-row { display: flex; gap: 6px; }
+  input[type="text"], select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    font-size: 16px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  .icon-btn {
+    flex-shrink: 0;
+    padding: 0 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 11px;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn.primary { border-color: var(--accent); color: var(--accent); }
+
+  /* Быстрые чипсы */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .chip {
+    padding: 6px 10px;
+    border-radius: 99px;
+    border: 1px solid transparent;
+    background: var(--chip);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip.active { background: var(--accent); color: #fff; }
+  .chip.del-mode { background: #ffe5e5; color: var(--danger); border-color: #ffb3b3; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* Превью */
+  .preview-box {
+    background: #e5e5ea;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  #previewImg {
+    max-width: 100%;
+    max-height: 360px;
+    width: auto;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .hint {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Кнопки действий */
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .btn-sec {
+    padding: 11px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  details { margin-top: 2px; }
+  summary {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  summary::after { content: "▼"; font-size: 11px; color: var(--muted); }
+  details[open] summary::after { content: "▲"; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0 2px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .toggle-row input { width: 20px; height: 20px; accent-color: var(--dark); }
+
+  /* Скрытый элемент для чистой печати */
+  #printOnly { display: none; }
+  @media print {
+    @page { margin: 0; }
+    body { margin: 0; padding: 0; background: #fff; }
+    .app { display: none !important; }
+    #printOnly { display: block !important; width: 100%; }
+    #printOnly img { width: 100%; height: auto; display: block; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ОСНОВНОЙ БЛОК -->
+  <div class="card">
+    <div class="header-row">
+      <h1>Генератор этикеток</h1>
+      <span class="badge" id="sizeBadge">62×60 мм</span>
+    </div>
+
+    <div class="seg">
+      <button id="m_prep" onclick="setMode('prep')">Заготовка<br><small>0–4°C</small></button>
+      <button id="m_freeze18" onclick="setMode('freeze18')">Заморозка<br><small>≤ -18°C</small></button>
+      <button id="m_freeze0" onclick="setMode('freeze0')">Заморозка<br><small>-18..0°C</small></button>
+    </div>
+
+    <label class="lbl">
+      <span>Название продукта</span>
+      <button class="lbl-action" id="editDishesBtn" onclick="toggleEditDishes()">Удалить из списка</button>
+    </label>
+    <div class="input-row">
+      <input id="name" type="text" placeholder="Введи или выбери ниже..." oninput="draw()">
+      <button class="icon-btn primary" title="Сохранить в быстрые кнопки" onclick="saveDish()">＋</button>
+      <button class="icon-btn" title="Очистить" onclick="clearName()">✕</button>
+    </div>
+    <div class="chips" id="dishChips"></div>
+
+    <div class="grid2">
+      <div>
+        <label class="lbl">
+          <span>Дата</span>
+          <button class="lbl-action" onclick="setDateOffset(0)">Сегодня</button>
+        </label>
+        <input id="date" type="text" placeholder="20.12" oninput="onDateInput()">
+      </div>
+      <div>
+        <label class="lbl">
+          <span>Срок годности</span>
+          <button class="lbl-action" onclick="setDateOffset(-1)">Вчера</button>
+        </label>
+        <input id="shelf" type="text" value="1 мес" oninput="draw()">
+      </div>
+    </div>
+
+    <div class="chips">
+      <button class="chip" onclick="setShelf('3 дн')">3 дн</button>
+      <button class="chip" onclick="setShelf('5 дн')">5 дн</button>
+      <button class="chip" onclick="setShelf('7 дн')">7 дн</button>
+      <button class="chip" onclick="setShelf('1 мес')">1 мес</button>
+      <button class="chip" onclick="setShelf('3 мес')">3 мес</button>
+    </div>
+
+    <label class="lbl">
+      <span>Партиден номер</span>
+      <button class="lbl-action" onclick="setBatchFmt('none')">Очистить</button>
+    </label>
+    <input id="batch" type="text" placeholder="Можно оставить пустым" oninput="onManualBatch()">
+    <div class="chips">
+      <button class="chip" id="bf_short" onclick="setBatchFmt('short')">LДДММ-ГГ</button>
+      <button class="chip" id="bf_long" onclick="setBatchFmt('long')">LГГГГММДД</button>
+      <button class="chip" id="bf_dash" onclick="setBatchFmt('dash')">L-ДДММ-ГГ</button>
+    </div>
+  </div>
+
+  <!-- ПРЕВЬЮ И КНОПКИ -->
+  <div class="card">
+    <div class="preview-box">
+      <img id="previewImg" alt="Этикетка">
+      <p class="hint">Совет: картинку можно зажать пальцем → «Сохранить»</p>
+    </div>
+
+    <button class="btn-main" onclick="shareImg()">Поделиться / В принтер</button>
+    <div class="btn-row">
+      <button class="btn-sec" onclick="downloadImg()">Скачать PNG</button>
+      <button class="btn-sec" onclick="printLabel()">Печать</button>
+    </div>
+  </div>
+
+  <!-- НАСТРОЙКИ ПРИНТЕРА (сохраняются) -->
+  <div class="card">
+    <details id="settingsBox">
+      <summary>Настройки принтера и шрифта</summary>
+
+      <label class="lbl" style="margin-top:12px;"><span>Размер этикетки</span></label>
+      <select id="size" onchange="savePrefsAndDraw()">
+        <option value="62x60">62 × 60 мм (термолента)</option>
+        <option value="60x62">60 × 62 мм</option>
+        <option value="3.4x2.4">3.4" × 2.4" (горизонтальная)</option>
+        <option value="2.4x3.4">2.4" × 3.4" (вертикальная)</option>
+        <option value="58x40">58 × 40 мм</option>
+      </select>
+
+      <label class="lbl"><span>Поворот под подачу ленты</span></label>
+      <div class="seg" style="margin-bottom:4px;">
+        <button id="r_0" onclick="setRot(0)">0° (обычно)</button>
+        <button id="r_270" onclick="setRot(270)">↺ 270° (влево)</button>
+        <button id="r_90" onclick="setRot(90)">↻ 90° (вправо)</button>
+      </div>
+
+      <label class="lbl"><span>Стиль вписанного текста</span></label>
+      <div class="seg" style="margin-bottom:4px;">
+        <button id="f_print" onclick="setFont('print')">Печатный (чёткий)</button>
+        <button id="f_hand" onclick="setFont('hand')">Рукописный</button>
+      </div>
+
+      <label class="toggle-row">
+        <span>Тонкая рамка по краю (для резки)</span>
+        <input id="borderToggle" type="checkbox" onchange="savePrefsAndDraw()">
+      </label>
+    </details>
+  </div>
+
+  <!-- ИСТОРИЯ -->
+  <div class="card" id="historyCard" style="display:none;">
+    <label class="lbl" style="margin-top:0;">
+      <span>Недавние этикетки</span>
+      <button class="lbl-action" onclick="clearHistory()">Очистить</button>
+    </label>
+    <div class="chips" id="historyChips"></div>
+  </div>
+</div>
+
+<div id="printOnly"><img id="printImg" alt=""></div>
+
+<script>
+// Инициализация Telegram WebApp (если открыто внутри бота)
+if (window.Telegram && window.Telegram.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
+
+function haptic() {
+  try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(); } catch(e) {}
+}
+
+function safeGet(k, def) {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function safeSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+}
+
+const DEFAULT_DISHES = [
+  'Харчо', 'Лобио', 'Хашлама', 'Семга', 'Свински врат',
+  'Ишли кюфта', 'Овощи гриль', 'Свинина котлеты', 'Баран кебаб', 'Стафф курица'
+];
+
+let dishes = safeGet('lbl_dishes', DEFAULT_DISHES);
+let historyList = safeGet('lbl_history', []);
+let prefs = safeGet('lbl_prefs', {
+  mode: 'freeze18',
+  size: '62x60',
+  rot: 0,
+  font: 'print',
+  batchFmt: 'short',
+  border: false
+});
+
+let editDishesMode = false;
+let currentDateObj = new Date();
+let manualBatch = false;
+let lastDataUrl = '';
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function formatDate(d) {
+  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`;
+}
+
+function makeBatch(dateStr, fmt) {
+  if (fmt === 'none') return '';
+  const parts = dateStr.split('.');
+  const dd = (parts[0] && parts[0].length <= 2) ? parts[0].padStart(2, '0') : pad2(currentDateObj.getDate());
+  const mm = (parts[1] && parts[1].length <= 2) ? parts[1].padStart(2, '0') : pad2(currentDateObj.getMonth() + 1);
+  const yyyy = String(currentDateObj.getFullYear());
+  const yy = yyyy.slice(-2);
+  if (fmt === 'long') return `L${yyyy}${mm}${dd}`;
+  if (fmt === 'dash') return `L-${dd}${mm}-${yy}`;
+  return `L${dd}${mm}-${yy}`;
+}
+
+function setDateOffset(days) {
+  haptic();
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  currentDateObj = d;
+  document.getElementById('date').value = formatDate(d);
+  if (!manualBatch) {
+    document.getElementById('batch').value = makeBatch(document.getElementById('date').value, prefs.batchFmt);
+  }
+  draw();
+}
+
+function onDateInput() {
+  if (!manualBatch) {
+    document.getElementById('batch').value = makeBatch(document.getElementById('date').value.trim(), prefs.batchFmt);
+  }
+  draw();
+}
+
+function onManualBatch() {
+  manualBatch = true;
+  draw();
+}
+
+function setBatchFmt(fmt) {
+  haptic();
+  prefs.batchFmt = fmt;
+  manualBatch = false;
+  document.getElementById('batch').value = makeBatch(document.getElementById('date').value.trim(), fmt);
+  savePrefsAndDraw();
+}
+
+function setShelf(val) {
+  haptic();
+  document.getElementById('shelf').value = val;
+  draw();
+}
+
+function setMode(m) {
+  haptic();
+  prefs.mode = m;
+  savePrefsAndDraw();
+}
+
+function setRot(r) {
+  haptic();
+  prefs.rot = r;
+  savePrefsAndDraw();
+}
+
+function setFont(f) {
+  haptic();
+  prefs.font = f;
+  savePrefsAndDraw();
+}
+
+function clearName() {
+  document.getElementById('name').value = '';
+  document.getElementById('name').focus();
+  draw();
+}
+
+function saveDish() {
+  const val = document.getElementById('name').value.trim();
+  if (!val) return;
+  if (!dishes.includes(val)) {
+    dishes.unshift(val);
+    safeSet('lbl_dishes', dishes);
+    renderDishes();
+    haptic();
+  }
+}
+
+function toggleEditDishes() {
+  editDishesMode = !editDishesMode;
+  document.getElementById('editDishesBtn').textContent = editDishesMode ? 'Готово' : 'Удалить из списка';
+  renderDishes();
+}
+
+function renderDishes() {
+  const wrap = document.getElementById('dishChips');
+  wrap.innerHTML = '';
+  dishes.forEach((d, idx) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (editDishesMode ? ' del-mode' : '');
+    b.textContent = editDishesMode ? `${d} ✕` : d;
+    b.onclick = () => {
+      haptic();
+      if (editDishesMode) {
+        dishes.splice(idx, 1);
+        safeSet('lbl_dishes', dishes);
+        renderDishes();
+      } else {
+        document.getElementById('name').value = d;
+        draw();
+      }
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function pushHistory() {
+  const item = {
+    name: document.getElementById('name').value.trim(),
+    date: document.getElementById('date').value.trim(),
+    shelf: document.getElementById('shelf').value.trim(),
+    batch: document.getElementById('batch').value.trim(),
+    mode: prefs.mode
+  };
+  if (!item.name) return;
+  historyList = historyList.filter(x => !(x.name === item.name && x.mode === item.mode));
+  historyList.unshift(item);
+  if (historyList.length > 6) historyList.pop();
+  safeSet('lbl_history', historyList);
+  renderHistory();
+}
+
+function clearHistory() {
+  historyList = [];
+  safeSet('lbl_history', []);
+  renderHistory();
+}
+
+function renderHistory() {
+  const card = document.getElementById('historyCard');
+  const wrap = document.getElementById('historyChips');
+  if (!historyList.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  wrap.innerHTML = '';
+  historyList.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    const icon = item.mode === 'prep' ? '❄️' : '🧊';
+    b.textContent = `${icon} ${item.name} (${item.date})`;
+    b.onclick = () => {
+      haptic();
+      document.getElementById('name').value = item.name;
+      document.getElementById('date').value = item.date;
+      document.getElementById('shelf').value = item.shelf;
+      document.getElementById('batch').value = item.batch;
+      prefs.mode = item.mode;
+      manualBatch = true;
+      savePrefsAndDraw();
+    };
+    wrap.appendChild(b);
+  });
+}
+
+function syncUI() {
+  ['prep', 'freeze18', 'freeze0'].forEach(m => {
+    document.getElementById('m_' + m).classList.toggle('active', prefs.mode === m);
+  });
+  [0, 90, 270].forEach(r => {
+    document.getElementById('r_' + r).classList.toggle('active', prefs.rot === r);
+  });
+  ['print', 'hand'].forEach(f => {
+    document.getElementById('f_' + f).classList.toggle('active', prefs.font === f);
+  });
+  ['short', 'long', 'dash'].forEach(bf => {
+    document.getElementById('bf_' + bf).classList.toggle('active', !manualBatch && prefs.batchFmt === bf);
+  });
+  document.getElementById('size').value = prefs.size;
+  document.getElementById('borderToggle').checked = !!prefs.border;
+
+  const sizeMap = {
+    '62x60': '62×60 мм',
+    '60x62': '60×62 мм',
+    '3.4x2.4': '3.4"×2.4"',
+    '2.4x3.4': '2.4"×3.4"',
+    '58x40': '58×40 мм'
+  };
+  const rotTag = prefs.rot ? ` • ${prefs.rot}°` : '';
+  document.getElementById('sizeBadge').textContent = (sizeMap[prefs.size] || prefs.size) + rotTag;
+}
+
+function savePrefsAndDraw() {
+  prefs.size = document.getElementById('size').value;
+  prefs.border = document.getElementById('borderToggle').checked;
+  safeSet('lbl_prefs', prefs);
+  syncUI();
+  draw();
+}
+
+function fitText(ctx, text, maxW, startSize, minSize, weight, family) {
+  let sz = startSize;
+  ctx.font = `${weight} ${sz}px ${family}`;
+  while (ctx.measureText(text).width > maxW && sz > minSize) {
+    sz -= 1;
+    ctx.font = `${weight} ${sz}px ${family}`;
+  }
+  return sz;
+}
+
+function draw() {
+  syncUI();
+
+  const name = document.getElementById('name').value.trim();
+  const date = document.getElementById('date').value.trim();
+  const shelf = document.getElementById('shelf').value.trim();
+  const batch = document.getElementById('batch').value.trim();
+
+  // Разрешение 300 DPI для чёткой термопечати
+  let W = 732, H = 709; // 62x60 мм
+  if (prefs.size === '60x62') { W = 709; H = 732; }
+  else if (prefs.size === '3.4x2.4') { W = 1020; H = 720; }
+  else if (prefs.size === '2.4x3.4') { W = 720; H = 1020; }
+  else if (prefs.size === '58x40') { W = 685; H = 472; }
+
+  const off = document.createElement('canvas');
+  off.width = W;
+  off.height = H;
+  const c = off.getContext('2d');
+
+  // Чисто белый фон и чисто чёрный текст
+  c.fillStyle = '#FFFFFF';
+  c.fillRect(0, 0, W, H);
+
+  if (prefs.border) {
+    c.strokeStyle = '#000000';
+    c.lineWidth = 4;
+    c.strokeRect(4, 4, W - 8, H - 8);
+  }
+
+  c.fillStyle = '#000000';
+  c.textBaseline = 'top';
+
+  const padX = Math.round(W * 0.05);
+  const padY = Math.round(H * 0.045);
+  const innerW = W - padX * 2;
+  const availH = H - padY * 2;
+  const baseFont = '"Arial Narrow", Arial, Helvetica, sans-serif';
+  const valFont = prefs.font === 'hand' ? '"Caveat", cursive' : 'Arial, Helvetica, sans-serif';
+
+  // Заголовок
+  let title = 'ЕТИКЕТ НА ЗАГОТОВКИ';
+  if (prefs.mode === 'freeze18') title = 'ЕТИКЕТ НА ЗАМРАЗЕНИ ЗАГОТОВКИ';
+  if (prefs.mode === 'freeze0') title = 'ЕТИКЕТ ЗА ЗАМРАЗЯВАНЕ';
+
+  c.textAlign = 'center';
+  const titleMax = Math.round(availH * 0.088);
+  fitText(c, title, innerW, titleMax, 20, '900', baseFont);
+  c.fillText(title, W / 2, padY + Math.round(availH * 0.01));
+
+  // Подзаголовок
+  const sub = '(Вътрешна маркировка – за служебна употреба)';
+  fitText(c, sub, innerW, Math.round(availH * 0.04), 13, '700', baseFont);
+  c.fillText(sub, W / 2, padY + Math.round(availH * 0.115));
+
+  // Поля
+  c.textAlign = 'left';
+  const labelTargetSize = Math.min(Math.round(availH * 0.048), Math.round(W * 0.045));
+  const fieldStartY = padY + Math.round(availH * 0.215);
+  const fieldStep = Math.round(availH * 0.135);
+
+  const isOneMonth = /^1\s*м/i.test(shelf);
+  const shelfLabel = isOneMonth ? 'Срок на годност (1 месец):' : 'Срок на годност:';
+
+  const rows = [
+    ['Наименование на продукта:', name],
+    ['Дата на производство (замразяване):', date],
+    [shelfLabel, shelf],
+    ['Партиден номер:', batch]
+  ];
+
+  rows.forEach(([lbl, val], i) => {
+    const y = fieldStartY + i * fieldStep;
+
+    // Чтобы на узких форматах длинный заголовок не съедал всю строку
+    const maxLblW = innerW * 0.68;
+    const lblSz = fitText(c, lbl, maxLblW, labelTargetSize, 14, '800', baseFont);
+    c.fillText(lbl, padX, y);
+
+    const lw = c.measureText(lbl).width;
+    const xStart = padX + lw + Math.round(W * 0.015);
+    const spaceW = Math.max(20, W - padX - xStart);
+
+    // Аккуратная точечная линия
+    const dotY = y + Math.round(lblSz * 0.88);
+    c.save();
+    c.beginPath();
+    c.setLineDash([3, 5]);
+    c.lineWidth = Math.max(2, Math.round(lblSz * 0.08));
+    c.strokeStyle = '#000000';
+    c.moveTo(xStart, dotY);
+    c.lineTo(W - padX, dotY);
+    c.stroke();
+    c.restore();
+
+    // Значение
+    if (val) {
+      const valScale = prefs.font === 'hand' ? 1.55 : 1.15;
+      const valStart = Math.round(lblSz * valScale);
+      const vSz = fitText(c, val, spaceW - 6, valStart, 14, '700', valFont);
+      const yOffset = prefs.font === 'hand' ? Math.round(lblSz * 0.42) : Math.round(lblSz * 0.16);
+      c.fillText(val, xStart + 4, y - yOffset);
+    }
+  });
+
+  // Нижний блок хранения
+  const storeY = padY + Math.round(availH * 0.77);
+  const stHeadSz = fitText(c, 'Указания за съхранение:', innerW, Math.round(availH * 0.048), 14, '800', baseFont);
+  c.fillText('Указания за съхранение:', padX, storeY);
+
+  let line1 = 'Съхранявайте при температура ≤ 0-4°C';
+  let line2 = '';
+  if (prefs.mode === 'freeze18') {
+    line1 = 'Съхранявайте при температура ≤ -18°C.';
+    line2 = 'Да не се замразява повторно!';
+  } else if (prefs.mode === 'freeze0') {
+    line1 = 'Съхранявайте при температура от -18 до 0°C';
+  }
+
+  const l1Y = storeY + Math.round(stHeadSz * 1.32);
+  const l1Sz = fitText(c, line1, innerW, Math.round(availH * 0.046), 13, '700', baseFont);
+  c.fillText(line1, padX, l1Y);
+
+  if (line2) {
+    const l2Y = l1Y + Math.round(l1Sz * 1.28);
+    fitText(c, line2, innerW, Math.round(availH * 0.046), 13, '700', baseFont);
+    c.fillText(line2, padX, l2Y);
+  }
+
+  // Применяем поворот
+  const out = document.createElement('canvas');
+  const octx = out.getContext('2d');
+  if (prefs.rot === 90) {
+    out.width = H; out.height = W;
+    octx.translate(H, 0);
+    octx.rotate(Math.PI / 2);
+    octx.drawImage(off, 0, 0);
+  } else if (prefs.rot === 270) {
+    out.width = H; out.height = W;
+    octx.translate(0, W);
+    octx.rotate(-Math.PI / 2);
+    octx.drawImage(off, 0, 0);
+  } else {
+    out.width = W; out.height = H;
+    octx.drawImage(off, 0, 0);
+  }
+
+  lastData
